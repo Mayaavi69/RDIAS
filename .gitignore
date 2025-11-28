@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+node_modules/
+.next/
+.DS_Store
+dist/
+build/
+*.log
+.vscode/
+.idea/
+postgres_data/
+ollama_data/

@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: upadhyai_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/upadhyai
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - db
+      - redis
+      - ollama
+    networks:
+      - upadhyai_net
+
+  frontend:
+    build: ./frontend
+    container_name: upadhyai_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - upadhyai_net
+
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: upadhyai_db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=upadhyai
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - upadhyai_net
+
+  redis:
+    image: redis:alpine
+    container_name: upadhyai_redis
+    ports:
+      - "6379:6379"
+    networks:
+      - upadhyai_net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: upadhyai_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - upadhyai_net
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  postgres_data:
+  ollama_data:
+
+networks:
+  upadhyai_net:
+    driver: bridge
